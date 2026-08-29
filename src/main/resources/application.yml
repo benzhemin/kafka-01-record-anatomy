@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: order-service
+  profiles:
+    default: local
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        delivery.timeout.ms: 120000
+        request.timeout.ms: 30000
+    consumer:
+      group-id: inventory-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.example.orderworkflow.event
+        isolation.level: read_committed
+    listener:
+      ack-mode: record
+      concurrency: 3
+      missing-topics-fatal: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+app:
+  inventory:
+    # Empty in normal operation. The DLT lab sets poison-customer to demonstrate
+    # a deterministic listener failure without changing application code.
+    fail-on-customer: ${APP_INVENTORY_FAIL_ON_CUSTOMER:}
+    reservation-ttl: P7D
+    # Override only for an isolated lab consumer group; normal service instances
+    # intentionally share inventory-service to divide partitions.
+    consumer-group: ${APP_INVENTORY_CONSUMER_GROUP:inventory-service}
+  idempotency:
+    processing-ttl: PT5M
+    completed-ttl: P1D
+
+  topics:
+    order-created: orders.created.v1
+    order-created-dlt: orders.created.v1.DLT
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+      group:
+        readiness:
+          include: readinessState,kafkaBroker,redis
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+info:
+  application:
+    name: ${spring.application.name}
+    event-topic: ${app.topics.order-created}

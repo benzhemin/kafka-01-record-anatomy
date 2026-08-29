@@ -1,0 +1,14 @@
+# Production intentionally has no NewTopic beans. Topic lifecycle belongs to
+# platform automation (for example deploy/kafka/strimzi/kafka-topics.yaml).
+spring:
+  kafka:
+    admin:
+      fail-fast: true
+    consumer:
+      properties:
+        spring.json.trusted.packages: com.example.orderworkflow.event
+
+management:
+  endpoint:
+    health:
+      show-details: never
