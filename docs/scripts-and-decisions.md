@@ -20,6 +20,7 @@ preflight → setup → run app → send / verify
 | `verify.sh` | Sends one command | Prove HTTP acknowledgement and the same `eventId` in Kafka. | Event ID matches both boundaries. | Distinguish accepted command from observed durable record. |
 | `verify-idempotency.sh` | Sends same command twice | Prove client retry returns the same command result. | Equal event IDs. | Validate HTTP idempotency—not consumer exactly-once. |
 | `diagnose.sh [group]` | No | Collect compact incident evidence. | Compose state, metadata, group offsets/lag, DLT, logs, readiness. | Choose metadata, capacity, DLT, or app-health branch. |
+| `inspect-record.sh <topic> <partition> <offset>` | No | Read one known stored record without moving a business group. | Key, headers, timestamp, partition, offset, redacted value. | Prove exact Kafka storage before investigating consumer effect. |
 | `run-dlt-lab.sh` | Runs isolated app | Reproducibly inject a deterministic consumer failure. | Isolated group name and listener logs. | Learn bounded retry and DLT without competing normal consumers. |
 | `run-dlt-case.sh` | Sends poison command | Wait through retries then print DLT/group evidence. | Record in DLT and group progress. | Classify/recover poison record safely. |
 | `review-production.sh` | No (except setup services) | Begin the advanced design review from observable topic facts. | Local partition/replica evidence and listed design choices. | Translate a learning topology into explicit production requirements. |

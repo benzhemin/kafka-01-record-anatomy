@@ -63,6 +63,8 @@ Senior-level reference chapters: [event contracts](docs/event-contracts.md), [to
 
 Operational depth: [observability](docs/observability.md), [security & governance](docs/security-and-governance.md), [performance & capacity](docs/performance-and-capacity.md), and the [mastery checklist](docs/mastery-checklist.md).
 
+For real incident response, use the detailed [production message debugging runbook](docs/production-message-debugging.md): locate a stored record, prove consumer progress and business effects, investigate DLTs, and validate a safe fix.
+
 Use the [six-week mastery roadmap](docs/learning-roadmap.md) to turn this lab into a paced practice plan with evidence-based exit gates.
 
 ## Repository map
